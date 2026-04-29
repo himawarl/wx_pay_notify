@@ -1,0 +1,133 @@
+{% extends "layout.html" %}
+{% block title %}消息查看 - Wx Pay Notify{% endblock %}
+
+{% block content %}
+<section class="shell" data-page="messages">
+  <aside class="sidebar" aria-label="聊天对象">
+    <div class="sidebar-header">
+      <h1>聊天对象</h1>
+      <button class="icon-button" id="refreshChats" type="button" aria-label="刷新聊天对象">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
+      </button>
+    </div>
+    <button class="chat-item is-active" data-chat-id="" type="button">
+      <span>全部消息</span>
+      <strong id="allCount">0</strong>
+    </button>
+    <div class="sidebar-section-title">已入库聊天对象</div>
+    <div class="chat-list" id="chatList">
+      {% for chat in chats %}
+      <button class="chat-item" data-chat-id="{{ chat.id }}" data-chat-name="{{ chat.name }}" type="button">
+        <span>{{ chat.name }}</span>
+        <strong>{{ chat.message_count }}</strong>
+      </button>
+      {% endfor %}
+    </div>
+    <div class="sidebar-section-title">微信会话列表</div>
+    <button class="secondary-button sidebar-action" id="loadWechatSessions" type="button">加载微信会话</button>
+    <div class="chat-list" id="wechatSessionList"></div>
+  </aside>
+
+  <section class="content-panel">
+    <div class="listen-panel" aria-label="监听配置">
+      <label>
+        <span>监听模式</span>
+        <select id="listenMode">
+          <option value="dedicated">专听模式</option>
+          <option value="mixed">混合模式</option>
+        </select>
+      </label>
+      <label>
+        <span>专听对象</span>
+        <input id="listenChat" type="text" placeholder="微信支付">
+      </label>
+      <label>
+        <span>混合扫描数量</span>
+        <input id="mixedScanLimit" type="number" min="1" max="50" value="8">
+      </label>
+      <button class="primary-button" id="saveListenConfig" type="button">保存监听</button>
+    </div>
+
+    <div class="send-panel" aria-label="发送消息">
+      <label>
+        <span>发送对象</span>
+        <input id="sendChatName" type="text" placeholder="从左侧选择聊天对象">
+      </label>
+      <label class="send-message-field">
+        <span>消息内容</span>
+        <textarea id="sendContent" rows="3" placeholder="输入要发送到微信的消息"></textarea>
+      </label>
+      <button class="secondary-button" id="sendWechatMessage" type="button">发送</button>
+    </div>
+
+    <div class="filters" aria-label="消息筛选">
+      <label class="search-field">
+        <span>关键字</span>
+        <input id="keywordInput" type="search" placeholder="搜索内容、备注、流水号、OCR 原文">
+      </label>
+      <label>
+        <span>开始日期</span>
+        <input id="dateFrom" type="date">
+      </label>
+      <label>
+        <span>结束日期</span>
+        <input id="dateTo" type="date">
+      </label>
+      <label>
+        <span>消息类型</span>
+        <select id="messageType">
+          <option value="all">全部</option>
+          <option value="text">文本</option>
+          <option value="money">支付</option>
+          <option value="unknown">未知</option>
+        </select>
+      </label>
+      <label>
+        <span>推送状态</span>
+        <select id="notifyStatus">
+          <option value="all">全部</option>
+          <option value="pending">未推送</option>
+          <option value="success">成功</option>
+          <option value="failed">失败</option>
+          <option value="skipped">跳过</option>
+        </select>
+      </label>
+      <button class="primary-button" id="applyFilters" type="button">查询</button>
+      <button class="secondary-button" id="retryFailed" type="button">推送失败消息</button>
+    </div>
+
+    <div class="toolbar-note" id="actionNotice" role="status" aria-live="polite"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>时间</th>
+            <th>聊天对象</th>
+            <th>类型</th>
+            <th>内容</th>
+            <th>金额</th>
+            <th>推送</th>
+          </tr>
+        </thead>
+        <tbody id="messageRows">
+          <tr><td colspan="7" class="empty">正在加载消息</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <aside class="detail-panel" aria-label="消息详情">
+    <div class="detail-header">
+      <h2>消息详情</h2>
+      <span id="detailStatus" class="status-pill">未选择</span>
+    </div>
+    <dl class="detail-list" id="detailList">
+      <dt>提示</dt>
+      <dd>选择一条消息查看 OCR 原文、解析结果和推送响应。</dd>
+    </dl>
+  </aside>
+</section>
+<script src="{{ url_for('static', path='/js/messages.js') }}"></script>
+{% endblock %}

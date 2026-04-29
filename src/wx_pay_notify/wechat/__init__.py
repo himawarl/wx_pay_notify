@@ -1,0 +1,1 @@
+"""WeChat PC UIAutomation integration."""

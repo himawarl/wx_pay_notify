@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Wx Pay Notify{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/app.css') }}">
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <div class="brand">Wx Pay Notify</div>
+        <div class="subtitle">微信支付通知与消息查看</div>
+      </div>
+      <nav class="top-actions" aria-label="页面操作">
+        <a class="nav-link" href="/messages">消息</a>
+      </nav>
+    </header>
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>
